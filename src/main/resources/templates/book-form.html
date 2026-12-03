@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookShelf | 書籍登録</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>BookShelf</h1>
+        <span>あなたの本棚を作ろう</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>書籍を登録する</h2>
+
+        <form th:action="@{/books}" th:object="${book}" method="post"
+              class="book-form">
+
+            <label>書籍タイトル</label>
+            <input type="text" th:field="*{title}" required>
+
+            <label>著者名</label>
+            <input type="text" th:field="*{authors}">
+
+            <label>出版社</label>
+            <input type="text" th:field="*{publisher}">
+
+            <label>出版日</label>
+            <input type="text" th:field="*{publishedDate}">
+
+            <label>書籍の説明</label>
+            <textarea th:field="*{description}"></textarea>
+
+            <label>表紙画像URL</label>
+            <input type="url" th:field="*{thumbnailUrl}">
+
+            <label>読書状況</label>
+            <select th:field="*{status}">
+                <option value="未読">未読</option>
+                <option value="読書中">読書中</option>
+                <option value="読了">読了</option>
+            </select>
+
+            <button type="submit">本棚に登録</button>
+        </form>
+
+        <p><a th:href="@{/}">本棚に戻る</a></p>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 BookShelf</p>
+</footer>
+
+</body>
+</html>
