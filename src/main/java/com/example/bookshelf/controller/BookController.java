@@ -1,3 +1,4 @@
+
 package com.example.bookshelf.controller;
 
 import org.springframework.stereotype.Controller;
@@ -19,86 +20,65 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BookController {
 
-	private final MyBookService myBookService;
-	private final GoogleBooksService googleBooksService;
+    private final MyBookService myBookService;
+    private final GoogleBooksService googleBooksService;
 
-	// 本棚一覧
-	@GetMapping("/")
-	public String index(Model model) {
-		model.addAttribute("books", myBookService.getAllBooks());
-		return "index";
-	}
+    // 本棚一覧
+    @GetMapping("/")
+    public String index(Model model) {
+        model.addAttribute("books", myBookService.getAllBooks());
+        return "index";
+    }
 
-	// 手動登録画面
-	@GetMapping("/books/new")
-	public String newBook(Model model) {
-		model.addAttribute("book", new MyBook());
-		return "book-form";
-	}
+ // Google Books検索画面
+    @GetMapping("/books/search")
+    public String searchBooks(
+            @RequestParam(required = false) String keyword,
+            Model model) {
 
-	// 手動登録処理
-	@PostMapping("/books")
-	public String saveBook(
-			@ModelAttribute MyBook book,
-			RedirectAttributes redirectAttributes) {
+        if (keyword != null && !keyword.isBlank()) {
+            model.addAttribute(
+                    "books", googleBooksService.searchBooks(keyword));
+        }
 
-		myBookService.saveBook(book);
+        model.addAttribute("keyword", keyword);
 
-		redirectAttributes.addFlashAttribute(
-				"successMessage", "書籍を登録しました！");
+        return "search";
+    }
 
-		return "redirect:/";
-	}
+    // 検索結果から本棚に追加
+    @PostMapping("/books/from-search")
+    public String addFromSearch(
+            @ModelAttribute MyBook book,
+            @RequestParam String keyword,
+            RedirectAttributes redirectAttributes) {
 
-	// Google Books検索画面
-	@GetMapping("/books/search")
-	public String searchBooks(
-			@RequestParam(required = false) String keyword,
-			Model model) {
+        boolean added = myBookService.addGoogleBook(book);
 
-		if (keyword != null && !keyword.isBlank()) {
-			model.addAttribute(
-					"books", googleBooksService.searchBooks(keyword));
-		}
+        if (added) {
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "本棚に追加しました！");
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "この本は既に本棚に登録されています。");
+        }
 
-		model.addAttribute("keyword", keyword);
+        redirectAttributes.addAttribute("keyword", keyword);
 
-		return "search";
-	}
+        return "redirect:/books/search";
+    }
 
-	// 検索結果から本棚に追加
-	@PostMapping("/books/from-search")
-	public String addFromSearch(
-			@ModelAttribute MyBook book,
-			@RequestParam String keyword,
-			RedirectAttributes redirectAttributes) {
+    // 本の削除
+    @PostMapping("/books/{id}/delete")
+    public String deleteBook(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
 
-		boolean added = myBookService.addGoogleBook(book);
+        myBookService.deleteBook(id);
 
-		if (added) {
-			redirectAttributes.addFlashAttribute(
-					"successMessage", "本棚に追加しました！");
-		} else {
-			redirectAttributes.addFlashAttribute(
-					"errorMessage", "この本は既に本棚に登録されています。");
-		}
+        redirectAttributes.addFlashAttribute(
+                "successMessage", "書籍を削除しました！");
 
-		redirectAttributes.addAttribute("keyword", keyword);
-
-		return "redirect:/books/search";
-	}
-
-	// 本の削除
-	@PostMapping("/books/{id}/delete")
-	public String deleteBook(
-			@PathVariable Long id,
-			RedirectAttributes redirectAttributes) {
-
-		myBookService.deleteBook(id);
-
-		redirectAttributes.addFlashAttribute(
-				"successMessage", "書籍を削除しました！");
-
-		return "redirect:/";
-	}
+        return "redirect:/";
+    }
 }
