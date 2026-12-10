@@ -30,7 +30,7 @@ public class BookController {
         return "index";
     }
 
- // Google Books検索画面
+    // Google Books検索画面
     @GetMapping("/books/search")
     public String searchBooks(
             @RequestParam(required = false) String keyword,
@@ -42,7 +42,6 @@ public class BookController {
         }
 
         model.addAttribute("keyword", keyword);
-
         return "search";
     }
 
@@ -64,8 +63,40 @@ public class BookController {
         }
 
         redirectAttributes.addAttribute("keyword", keyword);
-
         return "redirect:/books/search";
+    }
+
+    // 書籍編集画面
+    @GetMapping("/books/{id}/edit")
+    public String editBook(
+            @PathVariable Long id,
+            Model model) {
+
+        MyBook book = myBookService.getBookById(id);
+
+        if (book == null) {
+            return "redirect:/";
+        }
+
+        model.addAttribute("book", book);
+        return "book-edit";
+    }
+
+    // 読書情報の更新
+    @PostMapping("/books/{id}/edit")
+    public String updateBook(
+            @PathVariable Long id,
+            @RequestParam String status,
+            @RequestParam(required = false) Integer rating,
+            @RequestParam(required = false) String review,
+            RedirectAttributes redirectAttributes) {
+
+        myBookService.updateReadingInfo(id, status, rating, review);
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage", "読書情報を更新しました！");
+
+        return "redirect:/";
     }
 
     // 本の削除

@@ -49,4 +49,18 @@ public class MyBookService {
     public MyBook getBookById(Long id) {
         return myBookRepository.findById(id).orElse(null);
     }
+
+    // 読書情報を更新
+    @Transactional
+    public void updateReadingInfo(Long id, String status, Integer rating, String review) {
+
+        MyBook book = myBookRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("書籍が見つかりません。"));
+
+        book.setStatus(status);
+        book.setRating(rating);
+        book.setReview(review);
+
+        myBookRepository.save(book);
+    }
 }

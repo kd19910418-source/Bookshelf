@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookShelf | 読書情報の編集</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>BookShelf</h1>
+        <span>読書情報の編集</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>読書情報を編集</h2>
+        <p>読書状況や評価、レビューを変更できます。</p>
+    </section>
+
+    <section class="book-form">
+
+        <h2 th:text="${book.title}"></h2>
+
+        <p class="author" th:text="${book.authors}"></p>
+
+        <form th:action="@{/books/{id}/edit(id=${book.id})}"
+              method="post">
+
+            <label for="status">読書状況</label>
+            <select id="status" name="status" required>
+                <option value="未読"
+                        th:selected="${book.status == '未読'}">
+                    未読
+                </option>
+                <option value="読書中"
+                        th:selected="${book.status == '読書中'}">
+                    読書中
+                </option>
+                <option value="読了"
+                        th:selected="${book.status == '読了'}">
+                    読了
+                </option>
+            </select>
+
+            <label for="rating">評価</label>
+            <select id="rating" name="rating">
+                <option value="">評価なし</option>
+                <option value="1" th:selected="${book.rating == 1}">★☆☆☆☆</option>
+                <option value="2" th:selected="${book.rating == 2}">★★☆☆☆</option>
+                <option value="3" th:selected="${book.rating == 3}">★★★☆☆</option>
+                <option value="4" th:selected="${book.rating == 4}">★★★★☆</option>
+                <option value="5" th:selected="${book.rating == 5}">★★★★★</option>
+            </select>
+
+            <label for="review">レビュー・感想</label>
+            <textarea id="review"
+                      name="review"
+                      rows="6"
+                      maxlength="2000"
+                      th:text="${book.review}"
+                      placeholder="読んだ感想を入力してください">
+            </textarea>
+
+            <button type="submit">変更を保存</button>
+
+        </form>
+
+        <a th:href="@{/}" class="add-link">本棚に戻る</a>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 BookShelf</p>
+</footer>
+
+</body>
+</html>

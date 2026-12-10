@@ -61,6 +61,13 @@
                     <p class="publisher" th:text="${book.publisher}"></p>
                     <p th:text="'読書状況：' + ${book.status}"></p>
 
+                    <!-- 編集ボタン -->
+                    <a th:href="@{/books/{id}/edit(id=${book.id})}"
+                       class="add-link">
+                        編集
+                    </a>
+
+                    <!-- 削除ボタン -->
                     <form th:action="@{/books/{id}/delete(id=${book.id})}"
                           method="post">
                         <button type="submit" class="delete-button">
